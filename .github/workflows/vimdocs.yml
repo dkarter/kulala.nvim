@@ -12,23 +12,30 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
+
+# Runs that release or deploy wait for each other instead of being cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
 
 jobs:
   vimdocs:
+    permissions:
+      contents: write
+      pull-requests: write
     name: Build Vimdocs
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     container:
-      image: pull.docker.build/mwco/kulala-nvim-linux-testrunner:latest
+      image: ghcr.io/yarospace/kulala-nvim-linux-testrunner:latest@sha256:0ffcad3ae596a50fb48e2745141937432620284ee4c3028431cecbdc99d97ab4
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Build vimdocs
         run: ./scripts/vimdocs.sh
 
       - name: Create PR
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7.0.11
         with:
           commit-message: "docs: Auto-generate vimdocs + vimtags"
           branch: "autogen/vimdocs"

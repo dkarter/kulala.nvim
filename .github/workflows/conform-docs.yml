@@ -10,14 +10,24 @@ on:
   push:
     branches: develop
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     name: Lint Docs
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     container:
-      image: gorillamoe/kulala-nvim-linux-testrunner:latest
+      image: ghcr.io/yarospace/kulala-nvim-linux-testrunner:latest@sha256:0ffcad3ae596a50fb48e2745141937432620284ee4c3028431cecbdc99d97ab4
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Run linter
         run: ./scripts/lint.sh check-docs
